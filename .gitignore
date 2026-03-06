@@ -1,0 +1,6 @@
+# pythn
+**/__pycache__/
+
+# spark
+metastore_db
+derby.log

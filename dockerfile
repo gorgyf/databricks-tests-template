@@ -1,0 +1,21 @@
+FROM apache/spark:latest
+
+USER root
+
+# Install Python dependencies
+RUN pip install --no-cache-dir \
+    pytest \
+    pyspark
+
+# delta-spark, pyarrow?
+
+# Create working directory
+WORKDIR /app
+
+# Copy project
+COPY . /app
+
+# Spark warehouse location
+ENV SPARK_SQL_WAREHOUSE_DIR=/tmp/spark-warehouse
+
+# CMD ["pytest", "-v"]
