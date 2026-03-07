@@ -1,6 +1,7 @@
 import pytest
 import shutil
 from pyspark.sql import SparkSession
+from app.main import read_table, run_sql
 import os
 
 
@@ -44,14 +45,10 @@ def spark():
 
 
 def test_read_table(spark):
-    result_df = spark.table(f"{catalog}.{schema}.mytable")
-    result = {row["value"] for row in result_df.collect()}
-
+    result = read_table(spark, f"{catalog}.{schema}.mytable")
     assert result == {"myvalue", "myvalue2"}
 
 
 def test_sql(spark):
-    result_df = spark.sql(f"SELECT * FROM {catalog}.{schema}.mytable")
-    result = {row["value"] for row in result_df.collect()}
-
+    result = run_sql(spark, f"SELECT * FROM {catalog}.{schema}.mytable")
     assert result == {"myvalue", "myvalue2"}

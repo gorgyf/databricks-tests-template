@@ -1,22 +1,13 @@
-FROM apache/spark:4.0.1
+FROM apache/spark:4.1.0
 
-USER root
+# Install pytest to tmp to avoid having to use the root user
+RUN pip install --no-cache-dir --target ./tmp pytest-spark
+ENV PYTHONPATH=./tmp
+# TODO: investigate delta-spark for delta-table compatability?
 
-# Install Python dependencies
-RUN pip install --no-cache-dir pytest pyspark
+# copy code and tests
+COPY ./src src
+COPY ./tests src
 
-# delta-spark, pyarrow?
-
-# Create working directory
-WORKDIR /app
-
-# Copy project
-COPY . /app
-
-# Spark warehouse location
-ENV SPARK_SQL_WAREHOUSE_DIR=/tmp/spark-warehouse
-
-# Use Derby for the Hive metastore (local)
-ENV HIVE_METASTORE_DB=/tmp/metastore_db
-
-# CMD ["pytest", "-v"]
+# cmd pytest for convenience
+CMD ["python3", "-m", "pytest", "-v"]
