@@ -1,0 +1,22 @@
+name: Spark Testing for Databricks
+
+on: [push]
+
+jobs:
+  build-linux:
+    runs-on: apache/spark:4.1.0
+    strategy:
+      max-parallel: 5
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Prepare image with pytest
+      run: |
+        # pytest-spark utilizes the local image pyspark installation
+        # install package to ./temp - we have few permissions in apache/spark default images
+        pip install --target=./temp pytest-spark
+        # set PYTHONPATH to use our temp directory - PYTHONPATH is unset by default
+        export PYTHONPATH=./temp
+    - name: Test with pytest
+      run: |
+        pytest
